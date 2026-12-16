@@ -1,0 +1,300 @@
+How to use PuTTY to log in - 192.168.60.121 - PuTTY
+
+    login as: nutanix
+    Pre-authentication banner message from server:
+    | Nutanix Controller VM
+    End of banner message from server
+    nutanix@192.168.60.121's password: 
+    Last login: Thu Nov 26 10:14:56 2020 from 192.168.60.121
+    
+    Nutanix Controller VM (CVM) is a virtual storage appliance.
+    
+    Alteration of the CVM (unless advised by Nutanix Technical Support or
+    Support Portal Documentation) is unsupported and may result in loss
+    of User VMs or other data residing on the cluster.
+    
+    Unsupported alterations may include (but are not limited to):
+    
+    - Configuration changes / removal of files.
+    - Installation of third-party software/scripts not approved by Nutanix.
+    - Installation or upgrade of software packages from non-Nutanix
+    sources (using yum, rpm, or similar).
+    
+    ** SSH to CVM via 'nutanix' user will be restricted in coming releases. **
+    ** Please consider using the 'admin' user for basic workflows. **
+    nutanix@NTNX-SGH032WP5Q-A-CVM:192.168.60.121:~$ 
+    nutanix@NTNX-SGH032WP5Q-A-CVM:192.168.60.121:~$ clear
+
+DISK and HBA Inventory details
+admin@NTNX-J3007F5H-A-CVM:10.241.24.170:/$ sudo ./home/nutanix/cluster/lib/storcli/storcli64 /c0 show all
+admin@NTNX-J3007F5H-A-CVM:10.241.24.170:/$ sudo ./home/nutanix/cluster/lib/storcli/storcli64 /c1 show all
+
+LCM Logs
+From any CVM, run the collector command.
+$ sudo python /home/nutanix/cluster/bin/lcm/lcm_log_collector.py
+LCM creates a log bundle in the /home/nutanix directory on the node where you ran the script. The log bundle format islcm_logs_lcm-leader_timestamp.tar.gz
+
+手動更新nvme firmware
+在lenovo web下載的包 lnvgy_fw_drives_all.solid.p5520p5620-9cv10510-9cv10510-032_anyos_comp.lvt
+.lvt可以解壓縮，一直解，就可以看到.bin檔
+
+0. Login to the CVM of the node:
+1. Check the drives and their fw versions using: #sudo nvme list 
+Example output: $ sudo nvme list
+Node                  SN                   Model                                    Namespace Usage                      Format           FW Rev
+--------------------- -------------------- ---------------------------------------- --------- -------------------------- ---------------- --------
+/dev/nvme2n1          PHAB129100SW3P8EGN   SSDPF2KX038T9L                           1           3.84  TB /   3.84  TB    512   B +  0 B   2CV1L030
+/dev/nvme1n1          PHAB129100R73P8EGN   SSDPF2KX038T9L                           1           3.84  TB /   3.84  TB    512   B +  0 B   2CV1L030
+/dev/nvme0n1          22453CF4A12E         Micron_7450_MTFDKCB3T8TFR                1           0.00   B /   3.84  TB    512   B +  0 B   E2MU116
+
+2. Copy the file 2cv1l033.bin to the /tmp folder
+對於 CVM
+scp 9cv10510.bin nutanix@<CVM_IP>:/home/nutanix/tmp
+
+對於 ESXi
+scp 9cv10510.bin root@<ESXi_IP>:/vmfs/volumes/datastore1/tmp
+
+確認文件存在
+ls -l 9cv10510.bin
+
+3. Change the rights on the file: #chmod 755 2cv1l033.bin
+4. Download and apply the firmware on the needed drive (the slot and device path is obtained at step 2):
+   #sudo nvme fw-download /dev/nvme2n1 --fw=2cv1l033.bin ===> the command has to be issued from the /tmp directory where the .bin file was copied.
+ Firmware download success 
+   #sudo nvme fw-commit /dev/nvme2n1 --slot=2 --action=1 Success committing firmware action:1 slot:2 ==> the command has to be issued from the /tmp directory where the .bin file was copied.
+5. Put the node in maintenance if it is not already.
+6. Reboot the node
+7. Check and confirm FW 2CV1L033 was applied to the drive: #sudo nvme list
+8. Resume the node to the cluster by exiting the maintenance mode.
+
+nutanix@NTNX-J304CL1H-A-CVM:10.254.3.10:~/tmp/Lenovo$ sudo nvme list
+Node                  SN                   Model                                    Namespace Usage                      Format           FW Rev
+--------------------- -------------------- ---------------------------------------- --------- -------------------------- ---------------- --------
+/dev/nvme0n1          BTAX322201EF3P8CGN   INTEL SSDPF2KE032T1O                     1         3.20 TB /  3.20 TB         512   B +  0 B   9CV10420
+/dev/nvme1n1          PHAB13301B53P8EGN    SSDPF2KE032T9L                           1         3.20 TB /  3.20 TB         512   B +  0 B   2CV1L030
+nutanix@NTNX-J304CL1H-A-CVM:10.254.3.10:~/tmp/Lenovo$ sudo nvme fw-download /dev/nvme1n1 --fw=2cv1l033.bin
+Firmware download success
+nutanix@NTNX-J304CL1H-A-CVM:10.254.3.10:~/tmp/Lenovo$ sudo nvme fw-commit /dev/nvme1n1 --slot=1 --action=1
+Success committing firmware action:1 slot:1
+nutanix@NTNX-J304CL1H-A-CVM:10.254.3.10:~/tmp/Lenovo$ sudo nvme list
+Node                  SN                   Model                                    Namespace Usage                      Format           FW Rev
+--------------------- -------------------- ---------------------------------------- --------- -------------------------- ---------------- --------
+/dev/nvme0n1          BTAX322201EF3P8CGN   INTEL SSDPF2KE032T1O                     1         3.20 TB /  3.20 TB         512   B +  0 B   9CV10420
+/dev/nvme1n1          PHAB13301B53P8EGN    SSDPF2KE032T9L                           1         3.20 TB /  3.20 TB         512   B +  0 B   2CV1L030
+nutanix@NTNX-J304CL1H-A-CVM:10.254.3.10:~/tmp/Lenovo$ 
+login as: nutanix
+Pre-authentication banner message from server:
+| Nutanix Controller VM
+End of banner message from server
+nutanix@10.254.3.10's password: 
+Last login: Tue Jan 14 05:57:06 AEST 2025 from 10.254.3.22 on ssh
+Last login: Tue Jan 14 05:57:40 2025 from 10.254.102.241
+
+Nutanix Controller VM (CVM) is a virtual storage appliance.
+
+Alteration of the CVM (unless advised by Nutanix Technical Support or
+Support Portal Documentation) is unsupported and may result in loss
+of User VMs or other data residing on the cluster.
+
+Unsupported alterations may include (but are not limited to):
+
+- Configuration changes / removal of files.
+- Installation of third-party software/scripts not approved by Nutanix.
+- Installation or upgrade of software packages from non-Nutanix
+sources (using yum, rpm, or similar).
+
+** SSH to CVM via 'nutanix' user will be restricted in coming releases. **
+** Please consider using the 'admin' user for basic workflows. **
+nutanix@NTNX-J304CL1H-A-CVM:10.254.3.10:~$ 
+nutanix@NTNX-J304CL1H-A-CVM:10.254.3.10:~$ sudo nvme list
+Node                  SN                   Model                                    Namespace Usage                      Format           FW Rev
+--------------------- -------------------- ---------------------------------------- --------- -------------------------- ---------------- --------
+/dev/nvme0n1          BTAX322201EF3P8CGN   INTEL SSDPF2KE032T1O                     1         3.20 TB /  3.20 TB    512   B +  0 B        9CV10420
+/dev/nvme1n1          PHAB13301B53P8EGN    SSDPF2KE032T9L                           1         3.20 TB /  3.20 TB    512   B +  0 B        2CV1L033
+nutanix@NTNX-J304CL1H-A-CVM:10.254.3.10:~$ 
+
+手動更新硬碟 firmware
+方法一
+1. Please make sure that the xcv1lx45.bin file is copied in the same directory from where ./storcli is ran, which is /home/nutanix/cluster/lib/storcli
+2. cvm@nutanx # chmod 755 should be ran on the xcv1lx45.bin before running the fw upgrade command.
+3. Please check all slots of disks 
+  cvm@nutanix # sudo ./storcli /c0 show all
+  
+ /c0 = controller number, since you have 1x 430-16i per node it will always be /c0
+ /e0 = enclosure ID, since you have only 1x 430-16i it will be same enclosure id on all nodes
+ /sx = x is the SSD slot number
+ 
+ for example, the SSD is from Slot 4 to Slot 11
+ cvm@nutanix # sudo ./storcli /c0/e0/s4 download src= xcv1lx45.bin
+ cvm@nutanix # sudo ./storcli /c0/e0/s5 download src= xcv1lx45.bin
+ cvm@nutanix # sudo ./storcli /c0/e0/s6 download src= xcv1lx45.bin
+ cvm@nutanix # sudo ./storcli /c0/e0/s7 download src= xcv1lx45.bin
+ cvm@nutanix # sudo ./storcli /c0/e0/s8 download src= xcv1lx45.bin
+ cvm@nutanix # sudo ./storcli /c0/e0/s9 download src= xcv1lx45.bin
+ cvm@nutanix # sudo ./storcli /c0/e0/s10 download src= xcv1lx45.bin
+ cvm@nutanix # sudo ./storcli /c0/e0/s11 download src= xcv1lx45.bin
+
+方法二
+1. Copy the xcv1lx46.bin file under /home/nutanix/cluster/lib/storcli using for example Winscp.
+
+2. Change the rights on the xcv1lx46.bin file:
+nutanix@cvm # cd /home/nutanix/cluster/lib/storcli
+nutanix@cvm # chmod 755 xcv1lx46.bin
+
+3. Determine the correct locations of the drives:
+nutanix@CVM: # sudo /home/nutanix/cluster/lib/storcli/storcli /call/eall/sall show all
+
+4. Perform the fw upgrade on the Intel drives:  (Verify the drive locations below match what is in the storcli output from the server)
+nutanix@cvm # sudo ./storcli64 /c0/e0/s0 download src=xcv1lx46.bin
+nutanix@cvm # sudo ./storcli64 /c0/e0/s1 download src=xcv1lx46.bin
+nutanix@cvm # sudo ./storcli64 /c0/e0/s2 download src=xcv1lx46.bin
+nutanix@cvm # sudo ./storcli64 /c0/e0/s3 download src=xcv1lx46.bin
+nutanix@cvm # sudo ./storcli64 /c0/e0/s4 download src=xcv1lx46.bin
+nutanix@cvm # sudo ./storcli64 /c0/e0/s5 download src=xcv1lx46.bin
+nutanix@cvm # sudo ./storcli64 /c0/e0/s6 download src=xcv1lx46.bin
+nutanix@cvm # sudo ./storcli64 /c0/e0/s7 download src=xcv1lx46.bin
+
+5. Check if the FW was successfully applied on the drives:
+nutanix@CVM: # sudo /home/nutanix/cluster/lib/storcli/storcli /call/eall/sall show all
+
+1. Copy the xcv1lx46.bin file under /home/nutanix/cluster/lib/storcli using for example Winscp.
+
+2. Change the rights on the xcv1lx46.bin file:
+nutanix@cvm # cd /home/nutanix/cluster/lib/storcli
+nutanix@cvm # chmod 755 xcv1lx46.bin
+
+3. Determine the correct locations of the drives:
+nutanix@CVM: # sudo /home/nutanix/cluster/lib/storcli/storcli /call/eall/sall show all
+
+4. Perform the fw upgrade on the Intel drives:  (Verify the drive locations below match what is in the storcli output from the server)
+nutanix@cvm # sudo ./storcli64 /c0/e0/s0 download src=xcv1lx46.bin
+nutanix@cvm # sudo ./storcli64 /c0/e0/s1 download src=xcv1lx46.bin
+nutanix@cvm # sudo ./storcli64 /c0/e0/s2 download src=xcv1lx46.bin
+nutanix@cvm # sudo ./storcli64 /c0/e0/s3 download src=xcv1lx46.bin
+nutanix@cvm # sudo ./storcli64 /c0/e0/s4 download src=xcv1lx46.bin
+nutanix@cvm # sudo ./storcli64 /c0/e0/s5 download src=xcv1lx46.bin
+nutanix@cvm # sudo ./storcli64 /c0/e0/s6 download src=xcv1lx46.bin
+nutanix@cvm # sudo ./storcli64 /c0/e0/s7 download src=xcv1lx46.bin
+
+5. Check if the FW was successfully applied on the drives:
+nutanix@CVM: # sudo /home/nutanix/cluster/lib/storcli/storcli /call/eall/sall show all
+
+
+
+如何登入nutanix cvm用ssh
+Last login: Tue Mar 3 10:35:35 on ttys000 
+Denniss-MacBook-Pro:~ dennislaube$ ssh nutanix@10.20.21.9 
+Nutanix Controller VM 
+nutanix@10.20.21.9's password: 
+Last login: Wed Mar 4 13:49:04 PST 2015 from 10.20.21.10 on ssh 
+Last login: Wed Mar 4 13:49:31 2015 from 10.3.249.196 
+nutanix@NTNX-14SM15140051-A-CVM: 10.20.21.9:~$
+
+如何把檔案複製到CVM的tmp資料夾中
+	1. 在本地機器上打開終端（Linux/Mac）或 PowerShell/CMD（Windows）。
+
+	2. 使用以下命令將文件上傳到 CVM：
+		scp /path/to/local/2cv1l033.bin nutanix@<CVM_IP>:/tmp/
+		將 /path/to/local/2cv1l033.bin 替換為本地文件的路徑。
+	                    將 <CVM_IP> 替換為 CVM 的 IP 地址。
+	                    輸入 CVM 的密碼（默認用戶為 nutanix）。
+	3. 文件會上傳到 CVM 的 /tmp 目錄。
+	4. 驗證文件是否存在
+		 ls -l /tmp/file_name
+
+如果有硬盤沒有被認到
+	1. When presenting the disk in VMD, it is required to restart the CVM for the disk to be recognized.
+	
+	Command to check the VMD controller:
+	$ lspci | grep -i vmd
+	4f:01.0 System peripheral: Intel Corporation RST VMD Managed Controller
+	4f:03.0 System peripheral: Intel Corporation RST VMD Managed Controller
+
+
+How to use the cvm_shutdown script to shutdown or restart a CVM
+https://portal.nutanix.com/page/documents/kbs/details?targetId=kA0320000004H2NCAU
+
+如何收集掛掉CVM的log
+如果171.161.77.36的CVM掛了，Prism也沒辦法收log，可以從一台好的CVM 171.161.77.31 連過去，命令如下
+logbay collect --duration=-7d --option hypervisor_ips=171.161.77.36 或是
+logbay collect --from=2026/02/09-01:00:00 --duration=+12h --option hypervisor_ips=171.161.77.36
+
+nutanix@NTNX-J900N8T2-A-CVM:171.161.77.31:~$ logbay collect --options hypervisor_ips=171.161.77.36 --duration=-7d
+Time period of collection: Thu Feb  5 18:19:02 CST 2026 - Thu Feb 12 18:19:02 CST 2026
+Creating a task to collect logs...
+Logbay task created ID: 171.161.77.31::1bfc0f44-a7fa-470e-b003-b442d10c3c2b
+[>--------------------------------------------------]
+Collecting logs on individual nodes.
+
+[string,Option],optThree-bar
+-k, --key_file path=""    Enter the full path of the key file to be used for authentication. Only supported with sftp protocol
+nutanix@NTNX-J900N8T2-A-CVM:171.161.77.31:~$ logbay collect --options hypervisor_ips=171.161.77.36 --from=2026/02/09-01:00:00 --duration=+12h
+Time period of collection: Mon Feb  9 01:00:00 CST 2026 - Mon Feb  9 13:00:00 CST 2026
+Creating a task to collect logs...
+Logbay task created ID: 171.161.77.31::38ee0d31-edc2-4a27-aaac-e6ab079c3fd8
+[>--------------------------------------------------]
+Collecting logs on individual nodes.
+
+
+XCC may not display all the NVMe drive information, Commands executed during troubleshooting
+  Remove the Host from Maintenance Mode – AHV
+    nutanix@cvm:~$ ncli host ls
+    nutanix@cvm:~$ acli host.exit_maintenance_mode <Host_IP>
+
+  Remove the CVM from Maintenance Mode – AHV
+    nutanix@cvm:~$ ncli host ls
+    nutanix@cvm:~$ ncli host edit id=<host_ID> enable-maintenance-mode=false
+
+  Resolve/archive all alerts in PE/PC
+	nutanix@cvm:~$ ncli alert ls
+	    Alert List:
+	    ------------------------------------
+	    ID: 1001
+	    UUID: 550e8400-e29b-41d4-a716-446655440000
+	    Category: Hardware
+	    Severity: CRITICAL
+	    Status: ACTIVE
+	    Entity Type: HOST
+	    Entity Name: NTNX-123456789012-A
+	    Message: Host CPU temperature exceeds threshold (85°C)
+	    Creation Time: 2026-08-28 08:45:00
+	    ------------------------------------
+	    ID: 1002
+	    UUID: 550e8400-e29b-41d4-a716-446655440001
+	    Category: Software
+	    Severity: WARNING
+	    Status: ACTIVE
+	    Entity Type: CVM
+	    Entity Name: cvm-01
+	    Message: CVM memory usage exceeds 80%
+	    Creation Time: 2026-08-28 09:10:00
+	    ------------------------------------
+	    ID: 1003
+	    UUID: 550e8400-e29b-41d4-a716-446655440002
+	    Category: Configuration
+	    Severity: INFO
+	    Status: ACTIVE
+	    Entity Type: CLUSTER
+	    Entity Name: my-cluster
+	    Message: New cluster configuration applied
+	    Creation Time: 2026-08-28 09:15:00
+	    
+	nutanix@cvm:~$ for alert in `ncli alert ls | grep ID | awk '{print $3}'`; do echo "Resolving alert $alert"; ncli alert resolve ids=$alert; sleep 2; done
+	    Resolving alert 1001
+	    Alert with ID 1001 resolved successfully.
+	    Resolving alert 1002
+	    Alert with ID 1002 resolved successfully.
+	    Resolving alert 1003
+	    Alert with ID 1003 resolved successfully.
+	
+	nutanix@cvm:~$ ncli alert ls
+	    Alert List:
+	    (No active alerts found)
+
+  Validate service status and Maintenance Mode
+    nutanix@CVM:~$ cluster status | grep -v UP
+    nutanix@CVM:~$ cluster status | grep -i maintenance
+    nutanix@CVM:~$ zeus_config_printer | grep "maintenance_mode: true"
+
+  Validate the CVMs status in the ring
+    nutanix@cvm:~$ nodetool -h 0 ring
