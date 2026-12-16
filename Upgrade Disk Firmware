@@ -52,3 +52,28 @@ ls -l 9cv10510.bin
       nutanix@10.254.3.10's password: 
       Last login: Tue Jan 14 05:57:06 AEST 2025 from 10.254.3.22 on ssh
       Last login: Tue Jan 14 05:57:40 2025 from 10.254.102.241
+
+手動更新硬碟 firmware
+1. Copy the xcv1lx46.bin file under /home/nutanix/cluster/lib/storcli using for example Winscp.
+
+2. Change the rights on the xcv1lx46.bin file:
+nutanix@cvm # cd /home/nutanix/cluster/lib/storcli
+nutanix@cvm # chmod 755 xcv1lx46.bin
+
+3. Determine the correct locations of the drives:
+nutanix@CVM: # sudo /home/nutanix/cluster/lib/storcli/storcli /call/eall/sall show all
+
+4. Perform the fw upgrade on the Intel drives:  (Verify the drive locations below match what is in the storcli output from the server)
+nutanix@cvm # sudo ./storcli64 /c0/e0/s0 download src=xcv1lx46.bin
+nutanix@cvm # sudo ./storcli64 /c0/e0/s1 download src=xcv1lx46.bin
+nutanix@cvm # sudo ./storcli64 /c0/e0/s2 download src=xcv1lx46.bin
+nutanix@cvm # sudo ./storcli64 /c0/e0/s3 download src=xcv1lx46.bin
+nutanix@cvm # sudo ./storcli64 /c0/e0/s4 download src=xcv1lx46.bin
+nutanix@cvm # sudo ./storcli64 /c0/e0/s5 download src=xcv1lx46.bin
+nutanix@cvm # sudo ./storcli64 /c0/e0/s6 download src=xcv1lx46.bin
+nutanix@cvm # sudo ./storcli64 /c0/e0/s7 download src=xcv1lx46.bin
+
+5. Check if the FW was successfully applied on the drives:
+nutanix@CVM: # sudo /home/nutanix/cluster/lib/storcli/storcli /call/eall/sall show all
+
+
