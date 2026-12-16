@@ -66,3 +66,8 @@ CVM Log Collection
     admin@NTNX-J301M37V-A-CVM:10.241.24.155:/home/nutanix/data/logbay/taskdata/9fc6919d-b5a5-40d0-a1db-81e2e20e9db2$ ls -lh
     total 209M
     -rwxr-xr-x. 1 nutanix nutanix 209M Mar 13 23:06 NTNX-Log-2020-03-13-2277476059603506384-1584140623-PE-10.241.24.155.zip
+
+LCM Logs
+From any CVM, run the collector command.
+$ sudo python /home/nutanix/cluster/bin/lcm/lcm_log_collector.py
+LCM creates a log bundle in the /home/nutanix directory on the node where you ran the script. The log bundle format islcm_logs_lcm-leader_timestamp.tar.gz
