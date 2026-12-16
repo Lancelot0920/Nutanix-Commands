@@ -30,28 +30,6 @@ From any CVM, run the collector command.
 $ sudo python /home/nutanix/cluster/bin/lcm/lcm_log_collector.py
 LCM creates a log bundle in the /home/nutanix directory on the node where you ran the script. The log bundle format islcm_logs_lcm-leader_timestamp.tar.gz
 
-nutanix@NTNX-J304CL1H-A-CVM:10.254.3.10:~/tmp/Lenovo$ sudo nvme list
-Node                  SN                   Model                                    Namespace Usage                      Format           FW Rev
---------------------- -------------------- ---------------------------------------- --------- -------------------------- ---------------- --------
-/dev/nvme0n1          BTAX322201EF3P8CGN   INTEL SSDPF2KE032T1O                     1         3.20 TB /  3.20 TB         512   B +  0 B   9CV10420
-/dev/nvme1n1          PHAB13301B53P8EGN    SSDPF2KE032T9L                           1         3.20 TB /  3.20 TB         512   B +  0 B   2CV1L030
-nutanix@NTNX-J304CL1H-A-CVM:10.254.3.10:~/tmp/Lenovo$ sudo nvme fw-download /dev/nvme1n1 --fw=2cv1l033.bin
-Firmware download success
-nutanix@NTNX-J304CL1H-A-CVM:10.254.3.10:~/tmp/Lenovo$ sudo nvme fw-commit /dev/nvme1n1 --slot=1 --action=1
-Success committing firmware action:1 slot:1
-nutanix@NTNX-J304CL1H-A-CVM:10.254.3.10:~/tmp/Lenovo$ sudo nvme list
-Node                  SN                   Model                                    Namespace Usage                      Format           FW Rev
---------------------- -------------------- ---------------------------------------- --------- -------------------------- ---------------- --------
-/dev/nvme0n1          BTAX322201EF3P8CGN   INTEL SSDPF2KE032T1O                     1         3.20 TB /  3.20 TB         512   B +  0 B   9CV10420
-/dev/nvme1n1          PHAB13301B53P8EGN    SSDPF2KE032T9L                           1         3.20 TB /  3.20 TB         512   B +  0 B   2CV1L030
-nutanix@NTNX-J304CL1H-A-CVM:10.254.3.10:~/tmp/Lenovo$ 
-login as: nutanix
-Pre-authentication banner message from server:
-| Nutanix Controller VM
-End of banner message from server
-nutanix@10.254.3.10's password: 
-Last login: Tue Jan 14 05:57:06 AEST 2025 from 10.254.3.22 on ssh
-Last login: Tue Jan 14 05:57:40 2025 from 10.254.102.241
 
 Nutanix Controller VM (CVM) is a virtual storage appliance.
 
