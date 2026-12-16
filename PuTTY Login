@@ -25,47 +25,10 @@ How to use PuTTY to log in - 192.168.60.121 - PuTTY
     nutanix@NTNX-SGH032WP5Q-A-CVM:192.168.60.121:~$ 
     nutanix@NTNX-SGH032WP5Q-A-CVM:192.168.60.121:~$ clear
 
-DISK and HBA Inventory details
-admin@NTNX-J3007F5H-A-CVM:10.241.24.170:/$ sudo ./home/nutanix/cluster/lib/storcli/storcli64 /c0 show all
-admin@NTNX-J3007F5H-A-CVM:10.241.24.170:/$ sudo ./home/nutanix/cluster/lib/storcli/storcli64 /c1 show all
-
 LCM Logs
 From any CVM, run the collector command.
 $ sudo python /home/nutanix/cluster/bin/lcm/lcm_log_collector.py
 LCM creates a log bundle in the /home/nutanix directory on the node where you ran the script. The log bundle format islcm_logs_lcm-leader_timestamp.tar.gz
-
-手動更新nvme firmware
-在lenovo web下載的包 lnvgy_fw_drives_all.solid.p5520p5620-9cv10510-9cv10510-032_anyos_comp.lvt
-.lvt可以解壓縮，一直解，就可以看到.bin檔
-
-0. Login to the CVM of the node:
-1. Check the drives and their fw versions using: #sudo nvme list 
-Example output: $ sudo nvme list
-Node                  SN                   Model                                    Namespace Usage                      Format           FW Rev
---------------------- -------------------- ---------------------------------------- --------- -------------------------- ---------------- --------
-/dev/nvme2n1          PHAB129100SW3P8EGN   SSDPF2KX038T9L                           1           3.84  TB /   3.84  TB    512   B +  0 B   2CV1L030
-/dev/nvme1n1          PHAB129100R73P8EGN   SSDPF2KX038T9L                           1           3.84  TB /   3.84  TB    512   B +  0 B   2CV1L030
-/dev/nvme0n1          22453CF4A12E         Micron_7450_MTFDKCB3T8TFR                1           0.00   B /   3.84  TB    512   B +  0 B   E2MU116
-
-2. Copy the file 2cv1l033.bin to the /tmp folder
-對於 CVM
-scp 9cv10510.bin nutanix@<CVM_IP>:/home/nutanix/tmp
-
-對於 ESXi
-scp 9cv10510.bin root@<ESXi_IP>:/vmfs/volumes/datastore1/tmp
-
-確認文件存在
-ls -l 9cv10510.bin
-
-3. Change the rights on the file: #chmod 755 2cv1l033.bin
-4. Download and apply the firmware on the needed drive (the slot and device path is obtained at step 2):
-   #sudo nvme fw-download /dev/nvme2n1 --fw=2cv1l033.bin ===> the command has to be issued from the /tmp directory where the .bin file was copied.
- Firmware download success 
-   #sudo nvme fw-commit /dev/nvme2n1 --slot=2 --action=1 Success committing firmware action:1 slot:2 ==> the command has to be issued from the /tmp directory where the .bin file was copied.
-5. Put the node in maintenance if it is not already.
-6. Reboot the node
-7. Check and confirm FW 2CV1L033 was applied to the drive: #sudo nvme list
-8. Resume the node to the cluster by exiting the maintenance mode.
 
 nutanix@NTNX-J304CL1H-A-CVM:10.254.3.10:~/tmp/Lenovo$ sudo nvme list
 Node                  SN                   Model                                    Namespace Usage                      Format           FW Rev
