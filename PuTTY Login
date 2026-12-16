@@ -25,12 +25,6 @@ How to use PuTTY to log in - 192.168.60.121 - PuTTY
     nutanix@NTNX-SGH032WP5Q-A-CVM:192.168.60.121:~$ 
     nutanix@NTNX-SGH032WP5Q-A-CVM:192.168.60.121:~$ clear
 
-LCM Logs
-From any CVM, run the collector command.
-$ sudo python /home/nutanix/cluster/bin/lcm/lcm_log_collector.py
-LCM creates a log bundle in the /home/nutanix directory on the node where you ran the script. The log bundle format islcm_logs_lcm-leader_timestamp.tar.gz
-
-
 Nutanix Controller VM (CVM) is a virtual storage appliance.
 
 Alteration of the CVM (unless advised by Nutanix Technical Support or
