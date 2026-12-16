@@ -1,0 +1,68 @@
+CVM Log Collection
+    admin@NTNX-J301M7NB-A-CVM:10.241.24.154:~$ ncc log_collector run_all --cvm_list=10.34.11.196
+    [sudo] password for admin:
+    +------------------------------------------------------------------------------+
+    |  Log Collector Deprecation Notice                                            |
+    +------------------------------------------------------------------------------+
+    | 'Logbay' utility is being phased in to replace the NCC Log Collector module  |
+    | with improved performance and functionality for log handling and retrieval.  |
+    | NCC Log Collector module will be deprecated in future NCC versions. Run      |
+    | 'logbay --help' at CVM cli for information on Logbay usage. For further      |
+    | details please refer KB 6691.                                                |
+    +------------------------------------------------------------------------------+
+     
+    ####################################
+    # TIMESTAMP : 03/13/2020 10:59:29 PM
+    ####################################
+    ncc_version: 3.9.3-4f9c522c
+    cluster id: 2277476059603506384
+    cluster name: AHV-Cluster
+    node with service vm id 4
+        service vm external ip: 10.241.24.154
+        hypervisor address list: [u'10.241.24.144']
+        hypervisor version: 4.4.77-1.el6.nutanix.20170830.337.x86_64
+        ipmi address list: [u'10.241.24.134']
+        software version: euphrates-5.11.2.3-stable
+        software changeset ID: bc67ff4ea1822e9ef9aeddc9e34a7d14383fb932
+        node serial: J301M7NB
+        rackable unit: HX2321
+    node with service vm id 5
+        service vm external ip: 10.241.24.155
+        hypervisor address list: [u'10.241.24.145']
+        hypervisor version: 4.4.77-1.el6.nutanix.20170830.337.x86_64
+        ipmi address list: [u'10.241.24.135']
+        software version: euphrates-5.11.2.3-stable
+        software changeset ID: bc67ff4ea1822e9ef9aeddc9e34a7d14383fb932
+        node serial: J301M37V
+        rackable unit: HX7521
+    node with service vm id 6
+        service vm external ip: 10.241.24.156
+        hypervisor address list: [u'10.241.24.146']
+        hypervisor version: 4.4.77-1.el6.nutanix.20170830.337.x86_64
+        ipmi address list: [u'10.241.24.136']
+        software version: euphrates-5.11.2.3-stable
+        software changeset ID: bc67ff4ea1822e9ef9aeddc9e34a7d14383fb932
+        node serial: J301M36N
+        rackable unit: HX7821
+     Node 10.241.24.154:
+    INFO: Log bundle on 10.241.24.154 is /home/nutanix/data/log_collector/NCC-logs-2020-03-13-2277476059603506384-1584141265_PE.tar
+    admin@NTNX-J301M7NB-A-CVM:10.241.24.154:/home/nutanix/data/log_collector$ ls -lh
+    total 326M
+    -rw-------. 1 nutanix nutanix 326M Mar 13 23:14 NCC-logs-2020-03-13-2277476059603506384-1584141265_PE.tar
+    
+    
+    admin@NTNX-J301M37V-A-CVM:10.241.24.155:~$ sudo logbay collect
+    [sudo] password for admin:
+    Time period of collection: Fri Mar 13 19:03:43 UTC 2020 - Fri Mar 13 23:03:43 UTC 2020
+    Creating a task to collect logs...
+    Logbay task created ID: 10.241.24.155::21f2ab64-f238-457e-9fb3-6a308aab2e38
+    [====================================================================]
+    10.241.24.154
+            Archive Location: 10.241.24.154:/home/nutanix/data/logbay/bundles/NTNX-Log-2020-03-13-2277476059603506384-1584140623-PE-10.241.24.154.zip
+    10.241.24.155
+            Archive Location: 10.241.24.155:/home/nutanix/data/logbay/bundles/NTNX-Log-2020-03-13-2277476059603506384-1584140623-PE-10.241.24.155.zip
+    10.241.24.156
+            Archive Location: 10.241.24.156:/home/nutanix/data/logbay/bundles/NTNX-Log-2020-03-13-2277476059603506384-1584140623-PE-10.241.24.156.zip
+    admin@NTNX-J301M37V-A-CVM:10.241.24.155:/home/nutanix/data/logbay/taskdata/9fc6919d-b5a5-40d0-a1db-81e2e20e9db2$ ls -lh
+    total 209M
+    -rwxr-xr-x. 1 nutanix nutanix 209M Mar 13 23:06 NTNX-Log-2020-03-13-2277476059603506384-1584140623-PE-10.241.24.155.zip
